@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrewClip</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/public-sans/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/public-sans/500.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/public-sans/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="side" aria-label="Projects and sessions">
+    <div class="side-top">
+      <a class="brand" href="#tasks"><svg class="mark" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path transform="rotate(45 16 16)" d="M23.5 10v9a7.5 7.5 0 0 1-15 0v-8.5a3.75 3.75 0 0 1 7.5 0v8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg> CrewClip</a>
+      <button id="open-palette" class="icon" type="button" aria-label="Quick jump" title="Jump to any session or run a command (Ctrl+K)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 7l5 5-5 5M12 17h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button id="new-session" class="side-item" type="button">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      New session
+    </button>
+    <a class="side-item" href="#search" data-view="search">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Search
+    </a>
+    <a class="side-item" href="#inbox" data-view="inbox">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 13h4l1.5 3h5L16 13h4M4 13l2.5-7h11L20 13v5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Needs you <span id="inbox-count" class="pill warn count"></span>
+    </a>
+    <a class="side-item" href="#work" data-view="work">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      All work
+    </a>
+    <div class="side-head">
+      <span id="projects-label">Projects</span>
+      <button id="add-project" class="icon" type="button" aria-label="Add project" title="Add a project folder">+</button>
+    </div>
+    <nav id="projects" class="projects" aria-labelledby="projects-label"></nav>
+    <a class="side-item" href="#routines" data-view="routines">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Routines
+    </a>
+    <a class="side-item" href="#memory" data-view="memory">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Memory
+    </a>
+    <a class="side-item" href="#usage" data-view="usage">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Usage
+    </a>
+    <a class="side-item" href="#connections" data-view="connections">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7zM12 16v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Connections <span id="agent-status" class="pill warn count"></span>
+    </a>
+  </aside>
+
+  <main id="view-tasks" class="view tasks">
+    <header class="chat-head">
+      <h1 id="title">CrewClip</h1>
+      <span id="project-path" class="muted"></span>
+      <div class="title-tools">
+        <button id="usage" class="btn quiet" type="button" popovertarget="usage-pop">0 tokens</button>
+        <button id="export" class="btn quiet" type="button" title="Save this session as a Markdown file" hidden>Export</button>
+      </div>
+      <div id="usage-pop" class="popover" popover>
+        <ul id="usage-detail"></ul>
+        <label class="budget">Stop a session after <input id="budget" type="number" min="0" step="100" placeholder="∞" aria-label="Token budget in thousands"> thousand tokens</label>
+        <p class="muted">Leave it empty for no limit. After a stop, raise the number to go on.</p>
+      </div>
+    </header>
+
+    <section id="thread" class="thread" aria-label="Tasks in this session">
+      <div id="empty" class="welcome">
+        <svg class="mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path transform="rotate(45 16 16)" d="M23.5 10v9a7.5 7.5 0 0 1-15 0v-8.5a3.75 3.75 0 0 1 7.5 0v8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 id="welcome-title">Open a project to start</h2>
+        <p id="welcome-description" class="welcome-description">Your agents work inside one folder on this computer.</p>
+        <div id="welcome-setup" class="welcome-actions">
+          <button id="welcome-project" class="btn primary" type="button">Open a project</button>
+          <a href="#connections" class="btn quiet">Set up agents</a>
+        </div>
+        <div id="starters" class="starters" hidden>
+          <button class="btn" type="button" data-prompt="Explore this project. Explain how it is structured, how to run it, and where the main features live.">Explain this project</button>
+          <button class="btn" type="button" data-prompt="Help me build a new feature in this project. First, ask me what I want to create and look at the existing patterns before making changes.">Build a feature</button>
+          <button class="btn" type="button" data-prompt="Help me track down and fix a bug in this project. Ask me what is going wrong, then trace the cause and verify the fix.">Fix a bug</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="queue" class="queue" aria-label="Queued follow-ups" hidden></section>
+
+    <form id="composer" class="composer">
+      <ul id="skill-menu" class="menu" role="listbox" aria-label="Files, prompts and skills" hidden></ul>
+      <span id="history" role="status"></span>
+      <ul id="files" class="files" aria-label="Attached files" hidden></ul>
+      <label for="prompt" class="sr-only">Task</label>
+      <textarea id="prompt" rows="2" placeholder="Ask your agent… @ for files, / for prompts" aria-autocomplete="list" aria-controls="skill-menu"></textarea>
+      <div class="composer-row">
+        <div class="composer-picks">
+        <label class="pick"><span class="sr-only">Agent</span><select id="agent"></select></label>
+        <label class="pick"><span class="sr-only">Model</span><select id="model"></select></label>
+        <label class="pick"><span class="sr-only">Effort</span><select id="effort"></select></label>
+        <label class="pick"><span class="sr-only">Permissions</span><select id="mode"></select></label>
+        </div>
+        <div class="composer-actions">
+        <button id="attach" class="icon" type="button" aria-label="Attach files" title="Attach files, or drop them here. The agent gets their paths; Claude also sees images."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L13 2M6 15l9-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button id="send" class="btn primary" type="submit" aria-label="Send" title="Send (Enter). Shift+Enter starts a new line."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <span id="notice" class="notice" role="status"></span>
+    </form>
+  </main>
+
+  <main id="view-connections" class="view connections" hidden>
+    <header class="title-row">
+      <h1>Connections</h1>
+      <p class="subline">Your API keys stay encrypted on this computer.</p>
+    </header>
+    <div class="connection-group">
+      <div id="connection-list"></div>
+      <section class="connection">
+        <details id="connect-agent" name="connection">
+          <summary><span aria-hidden="true">+</span>Connect another agent</summary>
+          <form id="agent-form" class="connection-body">
+            <p class="muted about">For an agent that speaks the Agent Client Protocol, such as Goose, Qwen, Kimi, Copilot or Cline. Install it first.</p>
+            <label for="agent-label">Name</label><div class="field"><input id="agent-label" required maxlength="40" autocomplete="off" placeholder="Goose"></div>
+            <label for="agent-command">Start command</label><div class="field"><input id="agent-command" required maxlength="500" autocomplete="off" spellcheck="false" placeholder="goose acp"></div>
+            <label for="agent-keys">API key names</label><div class="field"><input id="agent-keys" autocomplete="off" spellcheck="false" placeholder="Optional. For example: GROQ_API_KEY"></div>
+            <div class="field last"><button type="submit" class="btn">Connect agent</button></div>
+          </form>
+        </details>
+      </section>
+    </div>
+    <p id="agent-feedback" class="muted" role="status"></p>
+    <section class="helper-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Who does what</h2>
+      <p class="muted">Any agent can lead. It does small work itself, and for larger work it picks a helper and a model for each job from this list. The list comes from what each agent says about the models your account can use, and it changes by itself when they do.</p>
+      <ul id="team-list" class="history"></ul>
+      <p id="team-note" class="muted"></p>
+      <h3>Your rules</h3>
+      <p class="muted">A rule decides for the lead: this work always goes to the agent you choose. New chats follow these rules; a chat that is already open keeps the ones it started with.</p>
+      <ul id="rule-list" class="history"></ul>
+      <form id="rule-form" class="panel routine-form">
+        <label class="wide">Work <input id="rule-work" required maxlength="120" list="rule-ideas" autocomplete="off" placeholder="Write tests"></label>
+        <datalist id="rule-ideas"><option>Write tests</option><option>Search the code and explain how it works</option><option>Review finished changes</option><option>Research on the web</option><option>Write documents</option></datalist>
+        <label>Agent <select id="rule-agent"></select></label>
+        <label>Model <select id="rule-model"></select></label>
+        <label>Effort <select id="rule-effort"></select></label>
+        <div class="panel-row wide">
+          <button id="rule-save" class="btn primary" type="submit">Add rule</button>
+          <button id="rule-cancel" class="link" type="button" hidden>Cancel</button>
+          <span id="rule-status" class="muted" role="status"></span>
+        </div>
+      </form>
+    </section>
+    <section class="helper-rules" aria-labelledby="setup-title">
+      <h2 id="setup-title">Worker setup</h2>
+      <p class="muted">A worker with its own copy of the project (an isolated Git worktree) starts without installed packages or your .env file. This command runs in each new copy before the worker starts. Your original folder is in CREWCLIP_PROJECT. Keep what the command creates in .gitignore, or it is committed with the worker's changes.</p>
+      <form id="setup-form" class="panel routine-form">
+        <label class="wide">Project <select id="setup-project"></select></label>
+        <label class="wide">Command <input id="setup-command" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="npm ci"></label>
+        <div class="panel-row wide">
+          <button id="setup-save" class="btn primary" type="submit">Save command</button>
+          <span id="setup-status" class="muted" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <main id="view-inbox" class="view pane" hidden>
+    <header class="title-row">
+      <h1>Needs you</h1>
+      <p class="subline">Questions and approvals your agents are waiting on.</p>
+    </header>
+    <p id="inbox-empty" class="empty">Nothing needs you right now.</p>
+    <div id="inbox-list" class="stack"></div>
+  </main>
+
+  <main id="view-work" class="view pane" hidden>
+    <header class="title-row"><h1>All work</h1><p class="subline">Work in all projects that is active or was interrupted.</p></header>
+    <div id="work-list" class="stack" aria-live="polite"></div>
+  </main>
+  <main id="view-search" class="view pane" hidden>
+    <header class="title-row">
+      <h1>Search</h1>
+      <p class="subline">Titles, prompts, replies and commands in your saved sessions.</p>
+    </header>
+    <input id="search-input" class="search" type="search" placeholder="Search sessions" aria-label="Search sessions" autocomplete="off" spellcheck="false">
+    <p id="search-status" class="muted" role="status"></p>
+    <ul id="search-results" class="results"></ul>
+  </main>
+
+  <main id="view-routines" class="view pane" hidden>
+    <header class="title-row">
+      <h1>Routines</h1>
+      <p class="subline">Saved tasks that run on a schedule while CrewClip is open. Each uses the model and permissions its agent had in that project when you saved it.</p>
+    </header>
+    <form id="routine-form" class="panel routine-form">
+      <label>Name <input id="routine-name" required maxlength="60" placeholder="Morning code review"></label>
+      <label>Project <select id="routine-project"></select></label>
+      <label>Agent <select id="routine-agent"></select></label>
+      <label>Repeat <select id="routine-every">
+        <option value="day">Every day</option><option value="weekday">Weekdays</option><option value="hour">Every hour</option>
+      </select></label>
+      <label>At <input id="routine-at" type="time" value="09:00" required></label>
+      <label class="wide">Task <textarea id="routine-prompt" rows="3" required placeholder="What should your agent take care of?"></textarea></label>
+      <div class="panel-row wide">
+        <button id="routine-save" class="btn primary" type="submit">Save routine</button>
+        <button id="routine-cancel" class="link" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+    <p id="routine-none" class="muted" hidden>Add a project first: a routine runs in one of them.</p>
+    <div id="routine-list" class="stack"></div>
+  </main>
+
+  <main id="view-memory" class="view pane" hidden>
+    <header class="title-row">
+      <h1>Memory</h1>
+      <p class="subline">Facts your agents saved about a project. Every new chat there starts with this list; a chat that is already open keeps the list it started with.</p>
+    </header>
+    <select id="memory-project" aria-label="Project"></select>
+    <p id="memory-status" class="muted" role="status"></p>
+    <div id="memory-list" class="stack"></div>
+  </main>
+
+  <main id="view-usage" class="view pane" hidden>
+    <header class="title-row">
+      <h1>Usage</h1>
+      <p class="subline">Tokens in all saved sessions.</p>
+    </header>
+    <div id="usage-body" class="stack"></div>
+  </main>
+
+  <div id="session-menu" class="popover" popover></div>
+  <dialog id="prompts" class="delegate-dialog" aria-labelledby="prompts-title">
+    <h2 id="prompts-title">Saved prompts</h2>
+    <form id="prompts-form" class="delegate-form">
+      <ul id="prompts-list"></ul>
+      <label for="prompt-name"><span>Name</span><input id="prompt-name" type="text" maxlength="60" placeholder="review" autocomplete="off" spellcheck="false"></label>
+      <label for="prompt-text"><span>Text</span><textarea id="prompt-text" rows="6" placeholder="Look for bugs in my last change. List the worst one first."></textarea></label>
+      <p id="prompts-feedback" class="muted" role="status"></p>
+      <div class="panel-row"><button type="submit" class="btn primary">Save prompt</button><button id="prompts-close" class="link" type="button">Close</button></div>
+    </form>
+  </dialog>
+  <dialog id="palette" class="palette" aria-label="Command palette">
+    <input id="palette-input" type="text" placeholder="Go to a session, or run a command" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <ul id="palette-list" class="palette-list" role="listbox" aria-label="Matches"></ul>
+  </dialog>
+
+  <script src="../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="schedule.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

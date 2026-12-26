@@ -1,0 +1,67 @@
+{
+  "name": "crewclip",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop app that runs your coding agents and lets one lead the others",
+  "author": "komal0000",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/komal0000/CrewClip.git"
+  },
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && electron .",
+    "test": "tsc && node --test dist/*.test.js",
+    "e2e": "tsc && electron scripts/e2e-delegate.js",
+    "test:ui": "tsc && electron scripts/e2e-ui.js",
+    "test:runtime": "tsc && electron scripts/e2e-runtime.js",
+    "bench": "tsc && electron scripts/bench-prewarm.js",
+    "bench:runtime": "tsc && node scripts/bench-runtime.js",
+    "scorecard": "tsc && node scripts/scorecard.js",
+    "installer": "tsc && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "electron": "^44.9.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/public-sans": "^5.3.0",
+    "marked": "^18.1.1"
+  },
+  "overrides": {
+    "tar@7": "^8.2.1",
+    "minimatch@9": "^11.0.27",
+    "minimatch@10": "^11.0.27",
+    "semver@7.7": "^7.8.6"
+  },
+  "build": {
+    "appId": "com.github.komal0000.crewclip",
+    "productName": "CrewClip",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*.js",
+      "!dist/**/*.test.js",
+      "ui/**",
+      "licenses/**",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSE"
+    ],
+    "electronFuses": {
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "ui/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "CrewClip-Setup-${version}.${ext}"
+    }
+  }
+}
